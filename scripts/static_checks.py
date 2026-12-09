@@ -102,7 +102,6 @@ for required in ["--capture", "--settings", "--export"]:
         errors.append(f"sidecar missing {required}")
 
 required_paths = [
-    ".github/workflows/build.yml",
     "BUILDING.md",
     "CUERipper-AI.sln",
     "UPSTREAM.lock.json",
@@ -120,12 +119,42 @@ try:
     commit = lock.get("commit", "")
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         errors.append("UPSTREAM.lock.json commit must be a full lowercase SHA")
-    workflow = (root / ".github/workflows/build.yml").read_text(encoding="utf-8")
-    if commit and commit not in workflow:
-        errors.append("workflow checkout ref does not match UPSTREAM.lock.json")
-    for required in ["submodules: recursive", "dotnet test", "Build-Upstream.ps1", "actions/upload-artifact@v4"]:
-        if required not in workflow:
-            errors.append(f"workflow missing required build step: {required}")
+
+    workflow_dir = root / ".github/workflows"
+    workflow_files = sorted(
+        path
+        for pattern in ("*.yml", "*.yaml")
+        for path in workflow_dir.glob(pattern)
+        if path.is_file()
+    )
+    if not workflow_files:
+        errors.append("required workflow missing: .github/workflows/*.yml or *.yaml")
+    else:
+        required_workflow_content = [
+            "submodules: recursive",
+            "dotnet test",
+            "Build-Upstream.ps1",
+            "actions/upload-artifact@v4",
+        ]
+        valid_workflow = None
+        validation_details: list[str] = []
+        for workflow_path in workflow_files:
+            workflow = workflow_path.read_text(encoding="utf-8-sig")
+            missing = [item for item in required_workflow_content if item not in workflow]
+            if commit and commit not in workflow:
+                missing.append("checkout ref matching UPSTREAM.lock.json")
+            if not missing:
+                valid_workflow = workflow_path
+                break
+            validation_details.append(
+                f"{workflow_path.relative_to(root)} missing: {', '.join(missing)}"
+            )
+
+        if valid_workflow is None:
+            errors.append(
+                "no GitHub Actions workflow contains the required build steps and upstream lock"
+            )
+            errors.extend(validation_details)
 except Exception as exc:
     errors.append(f"could not validate upstream lock/workflow: {exc}")
 

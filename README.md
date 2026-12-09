@@ -47,7 +47,7 @@ The API key is protected with Windows DPAPI for the current user. Only encrypted
 
 | Path | Purpose |
 |---|---|
-| `.github/workflows/build.yml` | Windows CI build, test, publish, and artifact upload |
+| `.github/workflows/*.yml` or `*.yaml` | Windows CI build, test, publish, and artifact upload (the included file is `build.yml`, but static checks accept any workflow filename) |
 | `src/CUERipper.AI` | .NET 8 Windows Forms AI/settings/NFS sidecar |
 | `integration/LegacyBridge.cs` | .NET Framework bridge used by the CUERipper host |
 | `integration/CUERipper.AI.LegacyBridge.csproj` | Compile validation for the legacy bridge |
