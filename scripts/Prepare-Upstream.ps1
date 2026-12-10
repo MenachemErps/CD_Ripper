@@ -40,13 +40,21 @@ function Apply-PatchIfNeeded {
 
 $macArchive = Join-Path $root 'ThirdParty\MAC_SDK\MAC_1086_SDK.zip'
 $macFolder = Join-Path $root 'ThirdParty\MAC_SDK\Source'
-if ((Test-Path $macArchive) -and -not (Test-Path $macFolder)) {
+if (Test-Path $macArchive) {
+    # CUETools' patch is authored against the clean sources in this archive,
+    # not against the Source tree already present in the MAC_SDK submodule.
+    # Restore that exact baseline on every fresh preparation run.
+    if (Test-Path $macFolder) {
+        Remove-Item -Path $macFolder -Recurse -Force
+    }
     Expand-Archive -Path $macArchive -DestinationPath (Split-Path $macArchive -Parent) -Force
+}
+elseif (-not (Test-Path $macFolder)) {
+    throw 'MAC SDK source and MAC_1086_SDK.zip are both missing from the pinned upstream tree.'
 }
 
 $patches = @(
     @{ Module = 'ThirdParty/flac';            Patch = 'ThirdParty/submodule_flac_CUETools.patch' },
-    @{ Module = 'ThirdParty/MAC_SDK';         Patch = 'ThirdParty/submodule_MAC_SDK_CUETools.patch' },
     @{ Module = 'ThirdParty/MAC_SDK';         Patch = 'ThirdParty/ThirdParty_MAC_SDK_CUETools.patch' },
     @{ Module = 'ThirdParty/taglib-sharp';    Patch = 'ThirdParty/submodule_taglib-sharp_CUETools.patch' },
     @{ Module = 'ThirdParty/WavPack';         Patch = 'ThirdParty/submodule_WavPack_CUETools.patch' },

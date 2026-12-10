@@ -8,7 +8,7 @@
 4. Commit to any branch.
 5. Open the repository's **Actions** tab and select **Build CUERipper AI Fork**.
 
-The workflow automatically checks out the CUETools source at the commit recorded in `UPSTREAM.lock.json`, initializes its submodules, applies its required third-party patches, builds the AI projects and tests, builds CUERipper on Windows, publishes the .NET 8 Windows sidecar, and uploads a `CUERipper-AI-Windows-x64` build artifact.
+The workflow automatically checks out the CUETools source at the commit recorded in `UPSTREAM.lock.json`, initializes its submodules, restores the archived Monkey's Audio SDK baseline, applies the required upstream third-party patches, builds the AI projects and tests, builds CUERipper on Windows, publishes the .NET 8 Windows sidecar, and uploads a `CUERipper-AI-Windows-x64` build artifact.
 
 No API key, AI endpoint, AI model, NFS server, NFS export path, or mount point is needed at build time. Those values are entered in the app settings at runtime.
 

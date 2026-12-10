@@ -114,6 +114,17 @@ for relative in required_paths:
     if not (root / relative).is_file():
         errors.append(f"required file missing: {relative}")
 
+prepare_upstream = (root / "scripts/Prepare-Upstream.ps1").read_text(encoding="utf-8-sig")
+if "submodule_MAC_SDK_CUETools.patch" in prepare_upstream:
+    errors.append("Prepare-Upstream.ps1 references nonexistent MAC SDK submodule patch")
+for required in [
+    "ThirdParty_MAC_SDK_CUETools.patch",
+    "Remove-Item -Path $macFolder -Recurse -Force",
+    "Expand-Archive -Path $macArchive",
+]:
+    if required not in prepare_upstream:
+        errors.append(f"Prepare-Upstream.ps1 missing deterministic MAC SDK setup: {required}")
+
 try:
     lock = json.loads((root / "UPSTREAM.lock.json").read_text(encoding="utf-8"))
     commit = lock.get("commit", "")
